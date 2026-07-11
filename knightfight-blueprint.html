@@ -1,0 +1,644 @@
+<title>KnightFight — Full-Stack Blueprint</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --ground:  #eceef2;
+    --panel:   #ffffff;
+    --panel-2: #f6f7f9;
+    --ink:     #1b2029;
+    --muted:   #5a6474;
+    --faint:   #8b94a3;
+    --border:  #d6dae2;
+    --border-2:#c2c8d2;
+    --accent:  #8a6a24;   /* heraldic brass, darkened for light ground */
+    --accent-soft:#f0e6cf;
+    --steel:   #3a5c7d;
+    --steel-soft:#e2e9f1;
+    --done:    #2f7d4f;
+    --done-soft:#e0efe6;
+    --todo:    #a9741c;
+    --todo-soft:#f4e9d3;
+    --new:     #3a5c7d;
+    --new-soft:#e2e9f1;
+    --shadow:  0 1px 2px rgba(20,28,42,.05), 0 6px 22px rgba(20,28,42,.06);
+
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:  #10131a;
+      --panel:   #181c25;
+      --panel-2: #1f2430;
+      --ink:     #e7eaf0;
+      --muted:   #9aa3b2;
+      --faint:   #6b7484;
+      --border:  #2a313d;
+      --border-2:#39414f;
+      --accent:  #d4af5f;
+      --accent-soft:#332a17;
+      --steel:   #7aa8d1;
+      --steel-soft:#1c2836;
+      --done:    #57b980;
+      --done-soft:#173026;
+      --todo:    #d9ad57;
+      --todo-soft:#302713;
+      --new:     #7aa8d1;
+      --new-soft:#1c2836;
+      --shadow:  0 1px 2px rgba(0,0,0,.3), 0 8px 28px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground:#eceef2; --panel:#ffffff; --panel-2:#f6f7f9; --ink:#1b2029;
+    --muted:#5a6474; --faint:#8b94a3; --border:#d6dae2; --border-2:#c2c8d2;
+    --accent:#8a6a24; --accent-soft:#f0e6cf; --steel:#3a5c7d; --steel-soft:#e2e9f1;
+    --done:#2f7d4f; --done-soft:#e0efe6; --todo:#a9741c; --todo-soft:#f4e9d3;
+    --new:#3a5c7d; --new-soft:#e2e9f1;
+    --shadow:0 1px 2px rgba(20,28,42,.05),0 6px 22px rgba(20,28,42,.06);
+  }
+  :root[data-theme="dark"] {
+    --ground:#10131a; --panel:#181c25; --panel-2:#1f2430; --ink:#e7eaf0;
+    --muted:#9aa3b2; --faint:#6b7484; --border:#2a313d; --border-2:#39414f;
+    --accent:#d4af5f; --accent-soft:#332a17; --steel:#7aa8d1; --steel-soft:#1c2836;
+    --done:#57b980; --done-soft:#173026; --todo:#d9ad57; --todo-soft:#302713;
+    --new:#7aa8d1; --new-soft:#1c2836;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 32px) 80px; }
+
+  /* ---- Masthead ---- */
+  .mast { border-bottom: 2px solid var(--border-2); padding-bottom: 26px; margin-bottom: 40px; }
+  .crest { font-size: 30px; line-height: 1; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--accent); margin: 14px 0 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .eyebrow::before { content: "◆"; font-size: 8px; opacity: .8; }
+  h1 {
+    font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em;
+    font-size: clamp(30px, 5.4vw, 48px); line-height: 1.04; margin: 0;
+    text-wrap: balance;
+  }
+  .lede { color: var(--muted); font-size: clamp(15px, 1.9vw, 17px); max-width: 62ch; margin: 14px 0 0; }
+  .meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-2);
+    color: var(--muted); background: var(--panel);
+  }
+
+  /* ---- Section scaffolding ---- */
+  section { margin-top: 44px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+  .sec-num {
+    font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+    border: 1px solid var(--border-2); border-radius: 6px; padding: 2px 8px;
+    background: var(--panel);
+  }
+  h2 {
+    font-family: var(--font-display); font-weight: 600; font-size: clamp(21px, 3vw, 27px);
+    margin: 0; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .sec-sub { color: var(--muted); margin: 6px 0 0; max-width: 68ch; font-size: 15px; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow); padding: clamp(18px, 3vw, 26px);
+  }
+
+  /* ---- The Stack (three tiers) ---- */
+  .stack { display: flex; flex-direction: column; gap: 0; }
+  .tier {
+    display: grid; grid-template-columns: 150px 1fr; gap: clamp(14px,3vw,26px);
+    align-items: center; padding: 20px clamp(16px,3vw,24px);
+    border: 1px solid var(--border); background: var(--panel); box-shadow: var(--shadow);
+  }
+  .tier:first-child { border-radius: 12px 12px 0 0; }
+  .tier:last-child  { border-radius: 0 0 12px 12px; }
+  .tier + .tier { border-top: none; }
+  .tier-badge { text-align: left; }
+  .tier-tech { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+  .tier-role {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); margin-top: 4px;
+  }
+  .tier-body { font-size: 14.5px; color: var(--muted); }
+  .tier-body strong { color: var(--ink); font-weight: 600; }
+  .tier-body code { font-family: var(--font-mono); font-size: .86em; color: var(--ink);
+    background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+  .flow-rail {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px clamp(16px,3vw,24px); font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: .05em; color: var(--faint);
+    background: var(--panel-2); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  }
+  .flow-rail span { display: flex; align-items: center; gap: 7px; }
+
+  /* ---- Tables ---- */
+  .scroll-x { overflow-x: auto; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 540px; }
+  thead th {
+    text-align: left; font-family: var(--font-mono); font-weight: 600; font-size: 11px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    padding: 10px 14px; border-bottom: 1.5px solid var(--border-2); white-space: nowrap;
+  }
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  td code, .mono { font-family: var(--font-mono); font-size: 13px; }
+  td .cls { color: var(--steel); font-weight: 600; }
+  .arrow { color: var(--faint); }
+
+  /* ---- Pills ---- */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono);
+    font-size: 11px; font-weight: 600; letter-spacing: .03em; padding: 2px 9px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.done  { color: var(--done); background: var(--done-soft); }
+  .pill.todo  { color: var(--todo); background: var(--todo-soft); }
+  .pill.new   { color: var(--new);  background: var(--new-soft); }
+  .pill.gone  { color: var(--faint); background: var(--panel-2); text-decoration: line-through; }
+  .pill.maybe { color: var(--faint); background: var(--panel-2); }
+
+  /* ---- File tree ---- */
+  .tree {
+    font-family: var(--font-mono); font-size: 13px; line-height: 1.85;
+    overflow-x: auto; white-space: pre;
+  }
+  .tree .dir { color: var(--steel); font-weight: 600; }
+  .tree .cmt { color: var(--faint); }
+  .tree .k-done { color: var(--done); }
+  .tree .k-new  { color: var(--todo); }
+  .two-trees { display: flex; flex-direction: column; gap: 16px; }
+  .flowmap .dir { display: inline-block; padding: 1px 7px; border-radius: 5px; background: var(--steel-soft); }
+
+  /* ---- Data model cards ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .tbl-card { border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+  .tbl-card.planned { border-style: dashed; border-color: var(--border-2); }
+  .tbl-card h3 {
+    margin: 0; font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em;
+    padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; color: var(--ink);
+  }
+  .cols { list-style: none; margin: 0; padding: 8px 0; }
+  .cols li {
+    display: flex; align-items: center; gap: 8px; padding: 3px 14px;
+    font-family: var(--font-mono); font-size: 12.5px;
+  }
+  .cols .col-name { color: var(--ink); }
+  .cols .col-type { color: var(--faint); margin-left: auto; font-size: 11px; }
+  .badge-pk { color: var(--accent); font-size: 10px; border: 1px solid var(--accent); border-radius: 4px; padding: 0 4px; }
+  .badge-fk { color: var(--steel); font-size: 10px; border: 1px solid var(--steel); border-radius: 4px; padding: 0 4px; }
+  .rel-note {
+    margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--panel-2);
+    border: 1px solid var(--border); font-size: 13.5px; color: var(--muted);
+  }
+  .rel-note .mono { color: var(--ink); }
+
+  /* ---- Endpoint groups ---- */
+  .ep-group { margin-top: 14px; }
+  .ep-group > .ep-title {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .ep {
+    display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 1px solid var(--border);
+    border-radius: 9px; background: var(--panel); margin-bottom: 7px; flex-wrap: wrap;
+  }
+  .verb {
+    font-family: var(--font-mono); font-weight: 700; font-size: 11px; letter-spacing: .06em;
+    padding: 2px 8px; border-radius: 5px; min-width: 52px; text-align: center;
+  }
+  .verb.get  { color: var(--done); background: var(--done-soft); }
+  .verb.post { color: var(--steel); background: var(--steel-soft); }
+  .ep-path { font-family: var(--font-mono); font-size: 13px; color: var(--ink); }
+  .ep-desc { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  /* ---- Decisions ---- */
+  .decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .dec {
+    border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px;
+    padding: 15px 17px; background: var(--panel); box-shadow: var(--shadow);
+  }
+  .dec h4 { margin: 0 0 5px; font-size: 15px; font-family: var(--font-display); font-weight: 600; }
+  .dec p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .dec .why { color: var(--ink); }
+
+  /* ---- Next up ---- */
+  .next {
+    margin-top: 44px; border-radius: 14px; padding: clamp(22px,4vw,32px);
+    background: var(--panel); border: 1px solid var(--border-2); box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .next::before {
+    content: "⚔"; position: absolute; right: -10px; top: -24px; font-size: 130px;
+    opacity: .05; transform: rotate(-12deg); pointer-events: none;
+  }
+  .next h2 { margin-bottom: 8px; }
+  .next ol { margin: 16px 0 0; padding-left: 0; list-style: none; counter-reset: step; }
+  .next li {
+    counter-increment: step; position: relative; padding: 10px 0 10px 44px;
+    border-top: 1px solid var(--border); font-size: 14.5px;
+  }
+  .next li:first-child { border-top: none; }
+  .next li::before {
+    content: counter(step); position: absolute; left: 0; top: 9px;
+    width: 28px; height: 28px; border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+    font-family: var(--font-mono); font-weight: 700; font-size: 13px;
+    display: grid; place-items: center;
+  }
+  .next li b { color: var(--ink); }
+  .next code { font-family: var(--font-mono); font-size: .88em; background: var(--panel-2);
+    padding: 1px 6px; border-radius: 4px; }
+
+  footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--faint); font-family: var(--font-mono); letter-spacing: .03em; }
+
+  @media (max-width: 620px) {
+    .tier { grid-template-columns: 1fr; gap: 8px; }
+    .ep-desc { margin-left: 0; flex-basis: 100%; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div class="crest">⚔️</div>
+    <div class="eyebrow">Build reference · OOP → Full-Stack</div>
+    <h1>KnightFight — Full-Stack Blueprint</h1>
+    <p class="lede">Your CS163 console game, re-drawn as a three-tier web app. This is the map: what each old class became, how the data connects, which endpoints exist, and the decisions you've locked in.</p>
+    <div class="meta">
+      <span class="tag">React · frontend</span>
+      <span class="tag">Express · API</span>
+      <span class="tag">Postgres + Drizzle · data</span>
+    </div>
+  </header>
+
+  <!-- 1 · THE STACK -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>The stack — your MVC, re-tiered</h2>
+        <p class="sec-sub">The three roles in your UML map almost 1:1 onto the three tiers of a web app. Requests travel <em>down</em>; data travels back <em>up</em>.</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="tier">
+        <div class="tier-badge">
+          <div class="tier-tech">React</div>
+          <div class="tier-role">View</div>
+        </div>
+        <div class="tier-body">Replaces <strong>GameView / ConsoleView</strong>. Organized as <code>pages/</code> (screens) + <code>components/</code> (reusable UI); each <code>printBattleText()</code>, <code>listKnights()</code>, <code>showKnight()</code> becomes one, rendering JSON from the API.</div>
+      </div>
+
+      <div class="flow-rail">
+        <span>▼ request &nbsp;(fetch / HTTP)</span>
+        <span>data (JSON) ▲</span>
+      </div>
+
+      <div class="tier">
+        <div class="tier-badge">
+          <div class="tier-tech">Express</div>
+          <div class="tier-role">Controller</div>
+        </div>
+        <div class="tier-body">Replaces <strong>GameController + CombatEngine</strong>. <code>routes/</code> = thin HTTP layer; <code>services/</code> = the game logic (dice, combat). The big <code>processCommand</code> switch dissolves into routes.</div>
+      </div>
+
+      <div class="flow-rail">
+        <span>▼ query &nbsp;(Drizzle)</span>
+        <span>rows ▲</span>
+      </div>
+
+      <div class="tier">
+        <div class="tier-badge">
+          <div class="tier-tech">Postgres</div>
+          <div class="tier-role">Model</div>
+        </div>
+        <div class="tier-body">Replaces <strong>GameData</strong> and the whole <strong>CSVGameData</strong> persistence hierarchy. The <code>List</code> fields became tables; <code>save()</code> / <code>load()</code> became the database itself.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · TRANSLATION -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2>From class diagram to full-stack</h2>
+        <p class="sec-sub">Where each class from the UML landed. Note how much vanished — the framework and the database do those jobs now.</p>
+      </div>
+    </div>
+    <div class="panel" style="padding:0;">
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr><th>UML class</th><th>Role</th><th>Full-stack home</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="cls mono">Knight, MOB, Fortune</span></td><td>Model</td><td>DB tables + Drizzle schema</td><td><span class="pill done">✓ built</span></td></tr>
+            <tr><td><span class="cls mono">GameData</span> <span class="mono">(abstract)</span></td><td>Model</td><td>the database + query functions</td><td><span class="pill done">✓ built</span></td></tr>
+            <tr><td><span class="cls mono">CSVGameData</span></td><td>Persistence</td><td>Postgres replaces it entirely</td><td><span class="pill gone">removed</span></td></tr>
+            <tr><td><span class="cls mono">DiceType</span> <span class="mono">(enum)</span></td><td>Value set</td><td><code>DICE</code> object in <code>services/dice.js</code></td><td><span class="pill done">✓ built</span></td></tr>
+            <tr><td><span class="cls mono">DiceSet</span></td><td>Utility</td><td><code>roll()</code> in <code>services/dice.js</code></td><td><span class="pill done">✓ built</span></td></tr>
+            <tr><td><span class="cls mono">Attributes</span> <span class="mono">(interface)</span></td><td>Contract</td><td>just shared columns — no type needed</td><td><span class="pill gone">removed</span></td></tr>
+            <tr><td><span class="cls mono">CombatEngine</span></td><td>Controller</td><td><code>services/combat.js</code></td><td><span class="pill new">to build</span></td></tr>
+            <tr><td><span class="cls mono">GameController</span></td><td>Controller</td><td>the <code>routes/</code> themselves</td><td><span class="pill todo">partial</span></td></tr>
+            <tr><td><span class="cls mono">GameView</span> <span class="mono">(interface)</span></td><td>View</td><td>React is the view</td><td><span class="pill gone">removed</span></td></tr>
+            <tr><td><span class="cls mono">ConsoleView</span></td><td>View</td><td>React components</td><td><span class="pill new">to build</span></td></tr>
+            <tr><td><span class="cls mono">Main / processArgs</span></td><td>Entry</td><td><code>server.js</code> bootstrap</td><td><span class="pill done">✓ built</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · FILE MAP -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <div>
+        <h2>Where things live — two projects, one principle</h2>
+        <p class="sec-sub">Two separate apps, each layered the same way: a single network boundary, the logic/screens, the data. <strong>knightFight-api</strong> serves; <strong>knightFight-web</strong> consumes. Nothing crosses lanes.</p>
+      </div>
+    </div>
+    <div class="two-trees">
+    <div class="panel">
+      <div class="ep-title">knightFight-api &nbsp;<span class="pill done">the server</span></div>
+<div class="tree">knightFight-api/
+├─ server.js            <span class="cmt"># bootstrap: middleware + mount routers</span>
+├─ database.js          <span class="cmt"># Drizzle connection (reads .env)</span>
+├─ schema.js            <span class="cmt"># table definitions — the Model</span>
+├─ drizzle.config.js
+├─ <span class="k-new">seed.js</span>              <span class="cmt"># NEW — insert starting knights/fortunes/mobs</span>
+├─ .env                 <span class="cmt"># DATABASE_URL (gitignored)</span>
+│
+├─ <span class="dir">routes/</span>              <span class="cmt"># HTTP layer — thin, one file per resource</span>
+│  ├─ knights.js        <span class="k-done"># GET ✓</span>  <span class="cmt">→ add action-style mutations</span>
+│  ├─ fortunes.js       <span class="k-done"># GET ✓</span>
+│  ├─ mobs.js           <span class="k-done"># GET ✓</span>
+│  ├─ gameData.js       <span class="k-done"># GET ✓</span>
+│  └─ <span class="k-new">battles.js</span>         <span class="cmt"># NEW — combat endpoints</span>
+│
+└─ <span class="dir">services/</span>            <span class="cmt"># game logic — the "brain", pure &amp; testable</span>
+   ├─ dice.js           <span class="k-done"># ✓ done — DICE + roll()</span>
+   └─ <span class="k-new">combat.js</span>          <span class="cmt"># NEW — resolveTurn(): one round of a fight</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="ep-title">knightFight-web &nbsp;<span class="pill new">the client</span></div>
+<div class="tree">knightFight-web/
+├─ index.html
+├─ vite.config.js
+├─ package.json
+└─ <span class="dir">src/</span>
+   ├─ main.jsx            <span class="cmt"># React entry point</span>
+   ├─ App.jsx             <span class="cmt"># top-level: screen routing + shared state</span>
+   ├─ api.js              <span class="cmt"># fetch layer — the ONLY file that knows the API URL</span>
+   │
+   ├─ <span class="dir">pages/</span>              <span class="cmt"># screen-level views — this IS your ConsoleView</span>
+   │  ├─ <span class="k-new">MainMenu.jsx</span>       <span class="cmt"># splashScreen + displayMainMenu</span>
+   │  ├─ <span class="k-new">RosterPage.jsx</span>     <span class="cmt"># listKnights + showKnight</span>
+   │  ├─ <span class="k-new">FortunesPage.jsx</span>   <span class="cmt"># printFortunes</span>
+   │  └─ <span class="k-new">BattlePage.jsx</span>     <span class="cmt"># printBattleText — the interactive fight</span>
+   │
+   └─ <span class="dir">components/</span>         <span class="cmt"># reusable UI pieces</span>
+      ├─ <span class="k-new">KnightCard.jsx</span>
+      ├─ <span class="k-new">FortuneList.jsx</span>
+      ├─ <span class="k-new">HealthBar.jsx</span>
+      └─ <span class="k-new">BattleLog.jsx</span></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 4 · DATA MODEL -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <div>
+        <h2>The data model</h2>
+        <p class="sec-sub">Four tables today, all orbiting <span class="mono">game_data</span>. A fifth — <span class="mono">battle</span> — arrives with interactive combat: it's the paused game loop, persisted between turns.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="tbl-card">
+        <h3>game_data <span class="pill done">✓</span></h3>
+        <ul class="cols">
+          <li><span class="col-name">id</span> <span class="badge-pk">PK</span> <span class="col-type">serial</span></li>
+          <li><span class="col-name">max_active</span> <span class="col-type">integer</span></li>
+        </ul>
+      </div>
+
+      <div class="tbl-card">
+        <h3>knight <span class="pill done">✓</span></h3>
+        <ul class="cols">
+          <li><span class="col-name">id</span> <span class="badge-pk">PK</span> <span class="col-type">serial</span></li>
+          <li><span class="col-name">name</span> <span class="col-type">text</span></li>
+          <li><span class="col-name">game_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ game_data</span></li>
+          <li><span class="col-name">fortune_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ fortune</span></li>
+          <li><span class="col-name">xp</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">is_active</span> <span class="col-type">boolean</span></li>
+        </ul>
+      </div>
+
+      <div class="tbl-card">
+        <h3>fortune <span class="pill done">✓</span></h3>
+        <ul class="cols">
+          <li><span class="col-name">id</span> <span class="badge-pk">PK</span> <span class="col-type">serial</span></li>
+          <li><span class="col-name">name</span> <span class="col-type">text</span></li>
+          <li><span class="col-name">game_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ game_data</span></li>
+          <li><span class="col-name">armor</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">dtype</span> <span class="col-type">text</span></li>
+          <li><span class="col-name">hit_modifier</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">hp_bonus</span> <span class="col-type">integer</span></li>
+        </ul>
+      </div>
+
+      <div class="tbl-card">
+        <h3>mob <span class="pill done">✓</span></h3>
+        <ul class="cols">
+          <li><span class="col-name">id</span> <span class="badge-pk">PK</span> <span class="col-type">serial</span></li>
+          <li><span class="col-name">name</span> <span class="col-type">text</span></li>
+          <li><span class="col-name">game_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ game_data</span></li>
+          <li><span class="col-name">armor</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">damage</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">damage_die</span> <span class="col-type">text</span></li>
+          <li><span class="col-name">hit_modifier</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">max_hp</span> <span class="col-type">integer</span></li>
+        </ul>
+      </div>
+
+      <div class="tbl-card planned">
+        <h3>battle <span class="pill new">planned</span></h3>
+        <ul class="cols">
+          <li><span class="col-name">id</span> <span class="badge-pk">PK</span> <span class="col-type">serial</span></li>
+          <li><span class="col-name">game_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ game_data</span></li>
+          <li><span class="col-name">knight_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ knight</span></li>
+          <li><span class="col-name">mob_id</span> <span class="badge-fk">FK</span> <span class="col-type">→ mob</span></li>
+          <li><span class="col-name">knight_hp</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">mob_hp</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">turn</span> <span class="col-type">integer</span></li>
+          <li><span class="col-name">status</span> <span class="col-type">text</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rel-note">
+      <strong>Reading the arrows:</strong> one <span class="mono">game_data</span> has many knights, fortunes &amp; mobs — the <span class="mono">game_id</span> on the "many" side points home (<em>one-to-many</em>). Each knight points at one <span class="mono">fortune</span> via <span class="mono">fortune_id</span> (<em>many-to-one</em>). Foreign keys mean Postgres won't let you delete a game that still has knights — that's referential integrity guarding you.
+    </div>
+  </section>
+
+  <!-- 5 · ENDPOINTS -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <div>
+        <h2>API plan — endpoints follow use cases</h2>
+        <p class="sec-sub">Not every table gets full CRUD. Almost every <em>mutation</em> in the game is on the knight; fortunes and mobs are read-only reference data, seeded once.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ep-group">
+        <div class="ep-title">knight &nbsp;<span class="pill todo">mutations to build</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/knights</span><span class="ep-desc">list all knights</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/knights/:id</span><span class="ep-desc">one knight · was processShowKnight</span></div>
+        <div class="ep"><span class="verb post">POST</span><span class="ep-path">/api/knights/:id/activate</span><span class="ep-desc">was processSetActive</span></div>
+        <div class="ep"><span class="verb post">POST</span><span class="ep-path">/api/knights/:id/deactivate</span><span class="ep-desc">was processRemoveActive</span></div>
+        <div class="ep"><span class="verb post">POST</span><span class="ep-path">/api/knights/:id/add-xp</span><span class="ep-desc">was addXP · after combat</span></div>
+      </div>
+
+      <div class="ep-group">
+        <div class="ep-title">fortune &nbsp;<span class="pill done">complete</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/fortunes</span><span class="ep-desc">catalog — read-only</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/fortunes/:id</span><span class="ep-desc">one fortune</span></div>
+      </div>
+
+      <div class="ep-group">
+        <div class="ep-title">mob &nbsp;<span class="pill done">complete</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/mobs</span><span class="ep-desc">catalog — battle HP lives in <code>battle</code></span></div>
+      </div>
+
+      <div class="ep-group">
+        <div class="ep-title">game &nbsp;<span class="pill done">read done</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/game/:id</span><span class="ep-desc">full game state (knights + fortunes + mobs)</span></div>
+      </div>
+
+      <div class="ep-group">
+        <div class="ep-title">battle &nbsp;<span class="pill new">the combat feature</span></div>
+        <div class="ep"><span class="verb post">POST</span><span class="ep-path">/api/battles</span><span class="ep-desc">start a fight (knight vs mob)</span></div>
+        <div class="ep"><span class="verb post">POST</span><span class="ep-path">/api/battles/:id/attack</span><span class="ep-desc">resolve ONE turn</span></div>
+        <div class="ep"><span class="verb get">GET</span><span class="ep-path">/api/battles/:id</span><span class="ep-desc">current battle state</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · FRONTEND -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <div>
+        <h2>The frontend — your ConsoleView, reborn</h2>
+        <p class="sec-sub">React replaces the whole View interface. Each ConsoleView print-method becomes a screen or a component that renders JSON from the API — same responsibilities, new medium.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:0;">
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr><th>ConsoleView method</th><th>React piece</th><th>Kind</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="mono">splashScreen() · displayMainMenu()</span></td><td><span class="cls mono">MainMenu</span></td><td>page</td></tr>
+            <tr><td><span class="mono">listKnights(List)</span></td><td><span class="cls mono">RosterPage</span> <span class="arrow">→</span> <span class="mono">KnightCard[]</span></td><td>page + component</td></tr>
+            <tr><td><span class="mono">showKnight(Knight)</span></td><td><span class="cls mono">KnightCard</span></td><td>component</td></tr>
+            <tr><td><span class="mono">printFortunes(List)</span></td><td><span class="cls mono">FortunesPage</span> <span class="arrow">→</span> <span class="mono">FortuneList</span></td><td>page + component</td></tr>
+            <tr><td><span class="mono">printBattleText(…)</span></td><td><span class="cls mono">BattlePage</span> <span class="arrow">→</span> <span class="mono">BattleLog</span></td><td>page + component</td></tr>
+            <tr><td><span class="mono">printDefeated() · endGame()</span></td><td>outcome banner in <span class="mono">BattlePage</span></td><td>UI state</td></tr>
+            <tr><td><span class="mono">knightNotFound() · setActiveFailed()</span></td><td>error message / toast</td><td>UI state</td></tr>
+            <tr><td><span class="mono">printHelp()</span></td><td><span class="cls mono">Help</span> panel</td><td>component</td></tr>
+            <tr><td><span class="mono">checkContinue()</span></td><td>a "Continue?" button</td><td>interaction</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="sec-sub" style="margin:22px 0 12px;">And here's the whole loop — one battle turn, front to back and home again. Notice <span class="mono">api.js</span> is the only file on the client that knows the server exists, mirroring how <span class="mono">routes/</span> is the only door in on the server.</p>
+
+    <div class="panel">
+<div class="tree flowmap">┌─ <span class="dir">FRONTEND</span> · knightFight-web
+│
+│  BattlePage.jsx         <span class="cmt"># user clicks "Attack"</span>
+│     ↓ calls
+│  api.js · attack(id)    <span class="cmt"># POST /api/battles/:id/attack</span>
+│     ↓ HTTP request
+├─ <span class="dir">BACKEND</span> · knightFight-api
+│
+│  routes/battles.js      <span class="cmt"># thin — hands off to the service</span>
+│     ↓ calls
+│  services/combat.js     <span class="cmt"># resolveTurn(): roll() + apply damage</span>
+│     ↓ Drizzle
+├─ <span class="dir">DATABASE</span> · Postgres
+│
+│  battle row updated     <span class="cmt"># new HP, whose turn, status</span>
+│     ↑ rows → JSON, back up the chain
+└─ BattleLog.jsx renders the turn    <span class="cmt"># the game loop advances one step</span></div>
+    </div>
+  </section>
+
+  <!-- 7 · DECISIONS -->
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">07</span>
+      <div>
+        <h2>Decisions locked in</h2>
+        <p class="sec-sub">The architectural calls you've made. Keep these in view — later work should stay consistent with them.</p>
+      </div>
+    </div>
+    <div class="decisions">
+      <div class="dec"><h4>DB is the single source of truth</h4><p>State lives in Postgres, not in memory. <span class="why">GameData's lists became tables.</span></p></div>
+      <div class="dec"><h4>The server is stateless</h4><p>Each request reloads from the DB. <span class="why">Nothing is remembered between calls.</span></p></div>
+      <div class="dec"><h4>Combat is step-by-step</h4><p>Interactive, turn-by-turn. <span class="why">So an in-progress fight must be persisted → the <span class="mono">battle</span> table.</span></p></div>
+      <div class="dec"><h4>DiceType is a JS utility</h4><p>Not a DB enum. <span class="why">Valid set + roll() live together in <span class="mono">dice.js</span>; routes validate.</span></p></div>
+      <div class="dec"><h4>Data-in via seed script</h4><p>A <span class="mono">seed.js</span> inserts starting content. <span class="why">Replaces CSVGameData.load — no create endpoints needed.</span></p></div>
+      <div class="dec"><h4>Action-style knight mutations</h4><p><span class="mono">/activate</span>, <span class="mono">/add-xp</span>. <span class="why">Maps cleanly onto the old processX command methods.</span></p></div>
+      <div class="dec"><h4>Frontend mirrors the layers</h4><p><span class="mono">api.js</span> is the only network door; <span class="why">pages are screens, components are reusable UI.</span></p></div>
+    </div>
+  </section>
+
+  <!-- NEXT -->
+  <div class="next">
+    <div class="eyebrow">Next campaign</div>
+    <h2>Building interactive combat</h2>
+    <p class="sec-sub" style="margin-bottom:4px;">The keystone feature. Everything above supports it; here's the order of attack.</p>
+    <ol>
+      <li><b>Write <code>seed.js</code></b> — insert a game plus a few knights, fortunes, and mobs so there's something to fight with.</li>
+      <li><b>Add the <code>battle</code> table</b> to <code>schema.js</code>, then <code>drizzle-kit push</code> — the persisted, paused game loop.</li>
+      <li><b>Build <code>services/combat.js</code></b> — <code>resolveTurn()</code>: load the battle, <code>roll()</code> the attack, apply damage, decide the outcome.</li>
+      <li><b>Add <code>routes/battles.js</code></b> — the thin HTTP layer: <code>POST /api/battles/:id/attack</code> calls <code>resolveTurn()</code>.</li>
+      <li><b>Knight action endpoints</b> — <code>/activate</code>, <code>/deactivate</code>, <code>/add-xp</code> to finish the controller layer.</li>
+      <li><b>Scaffold <code>knightFight-web</code></b> — Vite + React, then <code>api.js</code> and your first screens (<code>MainMenu</code>, <code>RosterPage</code>). The View tier comes online.</li>
+    </ol>
+  </div>
+
+  <footer>KnightFight · CS163 OOP → full-stack · blueprint v1 · React + Express + Postgres/Drizzle</footer>
+
+</div>
